@@ -1,0 +1,200 @@
+---
+title: "Analyses des données d’une expérience avec R"
+author:
+  name: "Paulette Diouf"
+  affiliation: L3 LTE
+  Base de donnée: Dative
+---
+#Hypothèse formulée
+
+L'animéité et la pronominalité du bénéficiaire influencent de manière significative le choix de la structure dative, avec une probabilité plus élevée d'utiliser la structure à double objet lorsque le bénéficiaire est animé et pronominal.
+
+Variables
+Variable dépendante : Structure dative (V NP PP ou V NP NP).
+Variables indépendantes :
+Animéité du bénéficiaire (animé vs. inanimé).
+Pronominalité du bénéficiaire (pronominal vs. nominal).
+
+
+```{r warning=FALSE, message=FALSE, error=FALSE}
+## Use the code below to check if you have all required packages installed. If some are not installed already, the code below will install these. If you have all packages installed, then you could load them with the second code.
+requiredPackages = c('tidyverse', 'languageR', 'summarytools')
+for(p in requiredPackages){
+  if(!require(p,character.only = TRUE)) install.packages(p)
+  library(p,character.only = TRUE)
+}
+```
+
+
+```{r}
+data("dative")
+?dative
+head(dative)
+```
+
+
+```{r}
+summary(dative)
+
+```
+
+
+```{r}
+dative %>%
+  View()
+```
+
+```{r}
+dative %>% 
+  str()
+```
+
+
+```{r}
+levels(dative$AnimacyOfRec)
+```
+
+```{r}
+levels(dative$RealizationOfRec)
+```
+
+#Distribution des choix syntaxiques selon l'animéité du bénéficiaire
+
+```{r}
+ggplot(dative, aes(x = AnimacyOfRec, fill = RealizationOfRecipient)) +
+  geom_bar(position = "fill") +
+  labs(title = "Choix syntaxiques selon l'animéité du bénéficiaire",
+       x = "Animéité du bénéficiaire", y = "Proportion") +
+  theme_minimal()
+
+```
+Ce graphique en barres empilées montre la proportion de choix syntaxiques (NP pour double objet, PP pour datif prépositionnel) en fonction de l'animéité du bénéficiaire.
+Observation : Lorsque le bénéficiaire est animé, la structure NP (double objet) est beaucoup plus fréquente, tandis que lorsque le bénéficiaire est inanimé, la structure PP (datif prépositionnel) domine un peu.
+Interprétation : Cela soutient l'idée que les bénéficiaires animés favorisent des constructions plus directes (double objet), probablement en raison de leur importance perceptuelle dans le discours
+
+
+#Impact de la pronominalité du bénéficiaire sur les choix syntaxiques
+
+```{r}
+ggplot(dative, aes(x = PronomOfRec, fill = RealizationOfRecipient)) +
+  geom_bar(position = "fill") +
+  labs(title = "Impact de la pronominalité sur les choix syntaxiques",
+       x = "Pronominalité du bénéficiaire", y = "Proportion") +
+  theme_minimal()
+
+```
+Ce graphique montre la proportion de choix syntaxiques en fonction de la pronominalité du bénéficiaire.
+Observation : Les bénéficiaires pronominaux favorisent massivement la structure NP (double objet). En revanche, les bénéficiaires non-pronominaux  présentent une proportion plus équilibrée entre les deux structures.
+Interprétation : Les bénéficiaires pronominaux sont souvent courts et informatifs, ce qui les rend plus adaptés à des positions syntaxiques proches du verbe dans les constructions double objet.
+
+#Relation entre la longueur du thème et les choix syntaxiques
+
+```{r}
+ggplot(dative, aes(x = LengthOfTheme, fill = RealizationOfRecipient)) +
+  geom_density(alpha = 0.5) +
+  labs(title = "Relation entre la longueur du thème et les choix syntaxiques",
+       x = "Longueur du thème", y = "Densité") +
+  theme_minimal()
+
+
+```
+Ce graphique montre les distributions des choix syntaxiques en fonction de la longueur du thème.
+Observation : Les thèmes plus longs sont associés à une utilisation accrue de la structure PP (datif prépositionnel), tandis que les thèmes courts favorisent la structure NP (double objet).
+Interprétation : Cela correspond à la prédiction selon laquelle les éléments plus longs sont placés en fin de phrase
+
+#Interprétation statistiques
+
+```{r}
+model <- glm(RealizationOfRecipient ~ AnimacyOfRec + PronomOfRec + LengthOfTheme,
+             data = dative, family = binomial)
+summary(model)
+
+
+```
+AnimacyOfRec (Animé vs Inanimé)
+
+Le coefficient pour les bénéficiaires animés est positif et significatif, indiquant qu'un bénéficiaire animé augmente la probabilité d'utiliser la structure NP (double objet).
+Interprétation : Cela confirme l'hypothèse selon laquelle l'animéité est un facteur clé dans le choix syntaxique.
+
+PronomOfRec (Pronominal vs Non-pronominal)
+
+Le coefficient pour les bénéficiaires pronominaux est également positif et significatif.
+Interprétation : Les bénéficiaires pronominaux sont fortement liés à la structure NP, probablement en raison de leur longueur réduite et de leur importance dans le discours
+
+#analyse poussé sur la base de données
+
+#Histogramme des choix syntaxiques (NP vs PP)
+```{r}
+ggplot(dative, aes(x = RealizationOfRecipient)) +
+  geom_bar(fill = "steelblue", color = "black", alpha = 0.7) +
+  labs(
+    title = "Distribution des choix syntaxiques",
+    x = "Choix syntaxique (NP ou PP)",
+    y = "Fréquence"
+  ) +
+  theme_minimal()
+
+```
+Cet histogramme montre combien de fois chaque choix syntaxique (NP pour double objet ou PP pour datif prépositionnel) apparaît dans les données
+
+#Histogramme par animéité du bénéficiaire
+```{r}
+ggplot(dative, aes(x = AnimacyOfRec)) +
+  geom_bar(fill = "coral", color = "black", alpha = 0.7) +
+  labs(
+    title = "Distribution par animéité du bénéficiaire",
+    x = "Animéité du bénéficiaire",
+    y = "Fréquence"
+  ) +
+  theme_minimal()
+
+
+```
+Cet histogramme visualise la distribution des observations en fonction de l'animéité du bénéficiaire (AnimacyOfRec).
+
+Interprétation :
+Vous pouvez observer si les bénéficiaires animés (Animé) ou inanimés (Inanimé) sont plus fréquents dans les données.
+
+# Histogramme par pronominalité du bénéficiaire
+```{r}
+ggplot(dative, aes(x = PronomOfRec)) +
+  geom_bar(fill = "lightgreen", color = "black", alpha = 0.7) +
+  labs(
+    title = "Distribution par pronominalité du bénéficiaire",
+    x = "Pronominalité du bénéficiaire",
+    y = "Fréquence"
+  ) +
+  theme_minimal()
+
+```
+Cet histogramme montre la distribution des bénéficiaires selon qu’ils sont pronominaux ou non (PronomOfRec)
+
+Interprétation :
+Cela permet de voir si les bénéficiaires pronominaux (Pronominal) ou non pronominaux (Non-pronominal) sont plus fréquents
+
+#Analyse statistique inférentielle
+```{r}
+model <- glm(RealizationOfRecipient ~ AnimacyOfRec + PronomOfRec + LengthOfTheme,
+             data = dative, family = binomial)
+summary(model)
+
+
+```
+Interprétation des résultats :
+
+Les coefficients de AnimacyOfRec et PronomOfRec indiquent l'effet de ces variables sur la probabilité d'utiliser une structure double objet (NP).
+Un coefficient positif pour AnimacyOfRec suggère que les bénéficiaires animés favorisent la structure NP.
+
+
+#CONCLUSION:
+
+Les graphiques montrent que les bénéficiaires animés et pronominaux sont plus susceptibles de recevoir la structure NP.
+Statistiques descriptives : Les proportions confirment l'impact de l'animéité et de la pronominalité.
+Le modèle valide l’hypothèse en montrant un effet significatif de l’animéité et de la pronominalité sur le choix syntaxique.
+
+Les graphiques et le modèle statistique montrent clairement que :
+
+Les bénéficiaires animés favorisent la structure double objet (NP).
+Les bénéficiaires pronominaux augmentent encore plus cette préférence.
+Ces observations confirment l'hypothèse initiale.
+
